@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClawPath 钳途 — BNB Nexus AI Agent Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #F0B90B;
+  --gold-dim: #C99A06;
+  --dark-bg: #0B0E11;
+  --panel-bg: #1E2329;
+  --panel-border: #2B3139;
+  --card-bg: #181C22;
+  --text-primary: #EAECEF;
+  --text-secondary: #848E9C;
+  --green: #0ECB81;
+  --red: #F6465D;
+  --yellow: #F0B90B;
+  --blue: #1E88E5;
+  --purple: #B388FF;
+  --orange: #FF9800;
+  --cyan: #00BCD4;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Noto Sans SC', 'Space Grotesk', sans-serif;
+  background: var(--dark-bg);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+.section-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 24px;
+}
+.section-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--gold);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.section-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 900;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--gold), #FCD535, var(--gold-dim));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.section-subtitle {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin-bottom: 48px;
+  max-width: 700px;
+}
+/* ---- HERO ---- */
+#hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, rgba(240,185,11,0.08) 0%, transparent 70%);
+}
+#hero-canvas { position: absolute; inset: 0; z-index: 0; }
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 24px;
+}
+.hero-logo {
+  font-size: 80px;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 0 40px rgba(240,185,11,0.4));
+  animation: lobsterFloat 3s ease-in-out infinite;
+}
+@keyframes lobsterFloat {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-15px) rotate(3deg); }
+}
+.hero-brand {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(40px, 8vw, 72px);
+  font-weight: 900;
+  background: linear-gradient(135deg, #F0B90B 0%, #FCD535 40%, #F0B90B 70%, #C99A06 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 2px;
+}
+.hero-sub {
+  font-size: clamp(14px, 2.5vw, 20px);
+  color: var(--text-secondary);
+  margin-top: 12px;
+  font-weight: 300;
+}
+.hero-sub em { color: var(--gold); font-style: normal; }
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+  margin-top: 40px;
+  flex-wrap: wrap;
+}
+.hero-stat {
+  text-align: center;
+}
+.hero-stat-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 36px;
+  font-weight: 900;
+  color: var(--gold);
+}
+.hero-stat-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+.hero-cta {
+  margin-top: 40px;
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 32px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s;
+  border: none;
+}
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), #FCD535);
+  color: #0B0E11;
+}
+.btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(240,185,11,0.3); }
+.btn-outline {
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid var(--gold);
+}
+.btn-outline:hover { background: rgba(240,185,11,0.1); }
+.scroll-hint {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  animation: bounce 2s infinite;
+  color: var(--text-secondary);
+  font-size: 24px;
+}
+@keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(10px); } }
+
+/* ---- NAV ---- */
+.sticky-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: rgba(11,14,17,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--panel-border);
+  transform: translateY(-100%);
+  transition: transform 0.3s;
+  padding: 0 24px;
+}
+.sticky-nav.visible { transform: translateY(0); }
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  gap: 24px;
+}
+.nav-brand {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.nav-links {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  justify-content: center;
+}
+.nav-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+.nav-links a:hover, .nav-links a.active {
+  color: var(--gold);
+  background: rgba(240,185,11,0.1);
+}
+
+/* ---- OVERVIEW GRID ---- */
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.skill-card {
+  background: var(--card-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 16px;
+  transition: all 0.3s;
+  cursor: default;
+}
+.skill-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(240,185,11,0.1);
+}
+.skill-card.highlight {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, rgba(240,185,11,0.06), transparent);
+}
+.skill-icon { font-size: 28px; margin-bottom: 8px; }
+.skill-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.skill-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* ---- DEMO PANELS ---- */
+.demo-section {
+  border-top: 1px solid var(--panel-border);
+}
+.demo-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+@media (max-width: 768px) {
+  .demo-row { grid-template-columns: 1fr; }
+}
+.demo-panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.demo-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--panel-border);
+  font-size: 14px;
+  font-weight: 600;
+}
+.demo-panel-header .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.demo-panel-body {
+  padding: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  min-height: 200px;
+}
+.demo-panel-body .line { margin-bottom: 2px; }
+.demo-panel-body .gold { color: var(--gold); }
+.demo-panel-body .green { color: var(--green); }
+.demo-panel-body .red { color: var(--red); }
+.demo-panel-body .blue { color: var(--blue); }
+.demo-panel-body .cyan { color: var(--cyan); }
+.demo-panel-body .white { color: var(--text-primary); }
+.demo-panel-body .dim { color: #555; }
+.demo-panel-body .bold { font-weight: 700; }
+
+/* Signal Light */
+.signal-light-container {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+}
+.signal-bulb {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  animation: pulseBulb 2s ease-in-out infinite;
+}
+@keyframes pulseBulb {
+  0%,100% { box-shadow: 0 0 20px currentColor; }
+  50% { box-shadow: 0 0 50px currentColor, 0 0 80px currentColor; }
+}
+.signal-bar {
+  display: flex;
+  gap: 3px;
+  margin: 8px 0;
+}
+.signal-bar-dot {
+  width: 24px;
+  height: 8px;
+  border-radius: 4px;
+  transition: background 0.5s;
+}
+
+/* Heatmap bars */
+.heat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.heat-bar-bg {
+  flex: 1;
+  height: 18px;
+  background: var(--card-bg);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.heat-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 1.5s ease;
+}
+
+/* Health dots */
+.health-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+.health-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.health-bar {
+  flex: 1;
+  height: 4px;
+  background: var(--card-bg);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.health-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1s ease;
+}
+.health-ms {
+  width: 60px;
+  text-align: right;
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+/* Tabs */
+.tab-row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+.tab-btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  font-family: 'Noto Sans SC', sans-serif;
+  transition: all 0.2s;
+}
+.tab-btn.active {
+  background: var(--gold);
+  color: #0B0E11;
+  border-color: var(--gold);
+  font-weight: 600;
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Backtest chart mock */
+.chart-mock {
+  width: 100%;
+  height: 160px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+
+/* Architecture */
+.arch-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  align-items: center;
+  margin: 32px 0;
+}
+.arch-box {
+  background: var(--card-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  text-align: center;
+  min-width: 180px;
+  transition: all 0.3s;
+}
+.arch-box:hover {
+  border-color: var(--gold);
+  box-shadow: 0 4px 20px rgba(240,185,11,0.15);
+}
+.arch-box-icon { font-size: 32px; margin-bottom: 8px; }
+.arch-box-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.arch-box-desc {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.arch-arrow {
+  font-size: 24px;
+  color: var(--gold);
+  opacity: 0.5;
+}
+
+/* Footer */
+#footer {
+  border-top: 1px solid var(--panel-border);
+  text-align: center;
+  padding: 40px 24px;
+}
+.footer-tag {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.footer-slogan {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Animations */
+.fade-in {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s, transform 0.6s;
+}
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* Typewriter cursor */
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 14px;
+  background: var(--gold);
+  animation: blink 1s step-end infinite;
+  vertical-align: middle;
+  margin-left: 2px;
+}
+@keyframes blink { 50% { opacity: 0; } }
+</style>
+
+</style>
+</head>
+<body>
+<!-- NAV -->
+<nav class="sticky-nav" id="stickyNav">
+  <div class="nav-inner">
+    <div class="nav-brand">🦞 ClawPath</div>
+    <div class="nav-links">
+      <a href="#lobster">🦞 龙虾智投</a>
+      <a href="#marketing">📣 传播局</a>
+      <a href="#devtools">🔧 工具箱</a>
+      <a href="#arch">架构</a>
+    </div>
+    <a href="https://github.com/0xCaptain888/clawpath" target="_blank" class="btn btn-outline" style="padding:6px 16px;font-size:12px;">GitHub ↗</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content fade-in">
+    <div class="hero-logo">🦞</div>
+    <div class="hero-brand">CLAWPATH</div>
+    <div style="font-family:'Orbitron',sans-serif;font-size:18px;color:var(--gold-dim);letter-spacing:6px;margin-top:4px;">钳 途</div>
+    <div class="hero-sub">BNB Nexus — <em>AI Agent for Binance</em></div>
+    <div class="hero-sub" style="margin-top:4px;font-size:14px;">三大核心创新 Skill · Telegram Bot · Trading + Marketing + DevTools</div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-num" data-count="3">0</div><div class="hero-stat-label">CORE SKILLS</div></div>
+      <div class="hero-stat"><div class="hero-stat-num" data-count="9">0</div><div class="hero-stat-label">SUB-FEATURES</div></div>
+      <div class="hero-stat"><div class="hero-stat-num" data-count="8">0</div><div class="hero-stat-label">SIGNAL DIMENSIONS</div></div>
+      <div class="hero-stat"><div class="hero-stat-num" data-count="10">0</div><div class="hero-stat-label">API ENDPOINTS</div></div>
+    </div>
+    <div class="hero-cta">
+      <a href="#lobster" class="btn btn-gold">🦞 查看演示 View Demo</a>
+      <a href="https://github.com/0xCaptain888/clawpath" target="_blank" class="btn btn-outline">⭐ GitHub</a>
+    </div>
+  </div>
+  <div class="scroll-hint">↓</div>
+</section>
+
+<!-- LOBSTER SMART TRADING -->
+<section id="lobster" class="demo-section">
+  <div class="section-container fade-in">
+    <div class="section-tag">SKILL 14 · 龙虾智投</div>
+    <div class="section-title">🦞 Lobster Smart Trading</div>
+    <div class="section-subtitle">8维信号交叉验证 · 套利机会扫描 · 壳层回测可视化<br>8-Dimension Signal Cross-Validation · Arbitrage Scanner · Shell Backtest</div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('lobster','signal')">🚦 信号灯 Signal</button>
+      <button class="tab-btn" onclick="switchTab('lobster','arb')">🔧 套利 Arbitrage</button>
+      <button class="tab-btn" onclick="switchTab('lobster','backtest')">📊 回测 Backtest</button>
+    </div>
+
+    <!-- Signal Light Tab -->
+    <div class="tab-content active" id="lobster-signal">
+      <div class="demo-row">
+        <div class="demo-panel">
+          <div class="demo-panel-header"><div class="dot" style="background:var(--green)"></div><div class="dot" style="background:var(--yellow)"></div><div class="dot" style="background:var(--red)"></div><span style="margin-left:8px">🦞 /lobster signal BNB</span></div>
+          <div class="demo-panel-body" id="signal-output">
+            <div class="line white bold">🦞 龙虾信号灯 — BNBUSDT</div>
+            <div class="signal-light-container">
+              <div class="signal-bulb" id="signalBulb" style="background:rgba(14,203,129,0.15);color:var(--green)">🟢</div>
+              <div>
+                <div class="white bold" style="font-size:16px" id="signalText">信号: 看多 Bullish</div>
+                <div class="gold" id="signalScore">评分 Score: 72/100</div>
+              </div>
+            </div>
+            <div class="signal-bar" id="signalBar"></div>
+            <br>
+            <div class="line">💰 价格 Price: <span class="gold">$645.20</span> (<span class="green">+2.34%</span>)</div>
+            <div class="line">📊 24h Vol: <span class="white">$1.82B</span></div>
+            <br>
+            <div class="line white bold">━━ 多维信号源 Signal Sources ━━</div>
+            <div class="line">• RSI <span class="dim">1h:</span><span class="green">42</span> <span class="dim">4h:</span><span class="green">38</span> <span class="dim">1d:</span><span class="gold">51</span></div>
+            <div class="line">• MACD <span class="dim">1h:</span><span class="green">+0.85</span> <span class="dim">4h:</span><span class="green">+2.14</span></div>
+            <div class="line">• MA排列 <span class="green">MA7>MA25>MA99 ✓ 完美多头</span></div>
+            <div class="line">• 布林带 <span class="dim">[</span><span class="white">$628.4 — $662.1</span><span class="dim">]</span></div>
+            <div class="line">• 量比 Vol Ratio: <span class="gold">1.8x</span></div>
+            <div class="line">• <span class="green">🟢 负费率(-0.0120%) 空头过多</span></div>
+            <div class="line">• <span class="green">🟢 社交情绪积极 Positive Sentiment</span></div>
+            <br>
+            <div class="line white bold">━━ AI 建议 ━━</div>
+            <div class="line gold">💡 多头占优，可考虑分批建仓。关注MA25支撑位。</div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="demo-panel-header"><span>📐 8维信号模型 / 8-Dimension Model</span></div>
+          <div class="demo-panel-body">
+            <div class="line white bold" style="margin-bottom:12px">信号源权重 Signal Weights</div>
+            <div class="heat-row"><span style="width:90px;color:var(--text-primary)">RSI 多周期</span><div class="heat-bar-bg"><div class="heat-bar-fill" style="width:85%;background:var(--green)"></div></div><span class="green" style="width:30px">+5</span></div>
+            <div class="heat-row"><span style="width:90px;color:var(--text-primary)">MACD</span><div class="heat-bar-bg"><div class="heat-bar-fill" style="width:60%;background:var(--green)"></div></div><span class="green" style="width:30px">+2</span></div>
+            <div class="heat-row"><span style="width:90px;color:var(--text-primary)">布林带</span><div class="heat-bar-bg"><div class="heat-bar-fill" style="width:40%;background:var(--green)"></div></div><span class="green" style="width:30px">+1</span></div>
+            <div class="heat-row"><span style="width:90px;color:var(--text-primary)">MA排列</span><div class="heat-bar-bg"><div class="heat-bar-fill" style="width:100%;background:var(--gold)"></div></div><span class="gold" style="width:30px">+3</span></div>
+            <div class="heat-row"><span style="width:90px;color:var(--text-primary)">量比</span><div class="heat-bar-bg"><div class="heat-bar-fill" style="width:40%;background:var(--green)"></div></div><span class="green" style="width:30px">+1</span></div>
+            <div class="heat-row"><span style="width:90px;color:var(--text-primary)">动量</span><div class="heat-bar-bg"><div class="heat-bar-fill" style="width:40%;background:var(--green)"></div></div><span class="green" style="width:30px">+1</span></div>
+            <div class="heat-row"><span style="width:90px;color:var(--text-primary)">资金费率</span><div class="heat-bar-bg"><div class="heat-bar-fill" style="width:40%;background:var(--green)"></div></div><span class="green" style="width:30px">+1</span></div>
+            <div class="heat-row"><span style="width:90px;color:var(--text-primary)">社交情绪</span><div class="heat-bar-bg"><div class="heat-bar-fill" style="width:60%;background:var(--green)"></div></div><span class="green" style="width:30px">+2</span></div>
+            <br>
+            <div class="line dim">Bull: 16 pts | Bear: 3 pts</div>
+            <div class="line white bold">Score: 16/(16+3) × 100 = 84 → 🟢 Bullish</div>
+            <br>
+            <div class="line dim" style="font-size:11px">设计思路 Design Philosophy:</div>
+            <div class="line dim" style="font-size:11px">单一指标误判率高。龙虾智投同时采样8个独立维度，</div>
+            <div class="line dim" style="font-size:11px">交叉验证后才输出方向判断，显著降低噪声。</div>
+            <div class="line dim" style="font-size:11px">Single indicators are noisy. 8 independent dimensions</div>
+            <div class="line dim" style="font-size:11px">cross-validate before generating a signal.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arbitrage Tab -->
+    <div class="tab-content" id="lobster-arb">
+      <div class="demo-row">
+        <div class="demo-panel">
+          <div class="demo-panel-header"><div class="dot" style="background:var(--green)"></div><div class="dot" style="background:var(--yellow)"></div><div class="dot" style="background:var(--red)"></div><span style="margin-left:8px">🦞 /lobster arb BNB</span></div>
+          <div class="demo-panel-body">
+            <div class="line white bold">🦞 龙虾钳套利仪表盘 — BNBUSDT</div>
+            <br>
+            <div class="line white bold">━━ 现货-合约价差 Basis ━━</div>
+            <div class="line">  现货 Spot:  <span class="white">$645.20</span></div>
+            <div class="line">  合约 Perp:  <span class="white">$645.78</span></div>
+            <div class="line">  <span class="green">🟢 价差: +0.0899% (年化≈+32.8%)</span></div>
+            <div class="line gold">  💡 正基差→做空合约+做多现货可吃资金费率</div>
+            <br>
+            <div class="line white bold">━━ 资金费率套利 Funding Arb ━━</div>
+            <div class="line">  当前费率: <span class="green">+0.0230%</span></div>
+            <div class="line">  年化收益: <span class="green">+25.2%</span></div>
+            <div class="line gold">  🟢 正费率较高→年化可观</div>
+            <br>
+            <div class="line white bold">━━ 三角套利 Triangular Arb ━━</div>
+            <div class="line">  <span class="green">🟢</span> BNB→BTC→USDT: <span class="green">+0.127%</span></div>
+            <div class="line">  <span class="gold">🟡</span> BNB→ETH→USDT: <span class="gold">+0.063%</span></div>
+            <br>
+            <div class="line white bold">━━ 主流币 Basis 排行 ━━</div>
+            <div class="line">  <span class="green">🟢</span> SOL:  <span class="green">+0.1234%</span></div>
+            <div class="line">  <span class="green">🟢</span> BNB:  <span class="green">+0.0899%</span></div>
+            <div class="line">  <span class="green">🟢</span> DOGE: <span class="green">+0.0712%</span></div>
+            <div class="line">  ⚪ BTC:  +0.0102%</div>
+            <div class="line">  <span class="red">🔴</span> ETH:  <span class="red">-0.0531%</span></div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="demo-panel-header"><span>💡 应用场景 Use Cases</span></div>
+          <div class="demo-panel-body" style="font-family:'Noto Sans SC',sans-serif;font-size:13px;">
+            <div class="line white bold" style="margin-bottom:12px;">谁需要套利仪表盘？</div>
+            <div class="line" style="margin-bottom:8px"><span class="gold">期现套利者</span>：一键看到 Basis 价差和年化收益，无需手动对比现货和合约价格。</div>
+            <div class="line" style="margin-bottom:8px"><span class="gold">资金费率猎人</span>：追踪高费率币种，做空合约+做多现货，稳定吃 funding。</div>
+            <div class="line" style="margin-bottom:8px"><span class="gold">量化团队</span>：三角套利实时扫描，发现跨交易对价格偏差。</div>
+            <br>
+            <div class="line white bold" style="margin-bottom:12px;">Who needs the arb dashboard?</div>
+            <div class="line dim" style="margin-bottom:8px">Basis traders: Spot-futures spread and annualized yield at a glance.</div>
+            <div class="line dim" style="margin-bottom:8px">Funding rate hunters: Track high-rate assets for delta-neutral yield.</div>
+            <div class="line dim" style="margin-bottom:8px">Quant teams: Real-time triangular arb detection across pairs.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Backtest Tab -->
+    <div class="tab-content" id="lobster-backtest">
+      <div class="demo-row">
+        <div class="demo-panel" style="grid-column: 1 / -1;">
+          <div class="demo-panel-header"><div class="dot" style="background:var(--green)"></div><div class="dot" style="background:var(--yellow)"></div><div class="dot" style="background:var(--red)"></div><span style="margin-left:8px">🦞 /lobster backtest BNB 30</span></div>
+          <div class="demo-panel-body">
+            <div class="line white bold">🦞 龙虾壳层回测 Shell Backtest — BNBUSDT (30d)</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px">
+              <div>
+                <canvas id="backtestChart" class="chart-mock" style="height:240px;width:100%"></canvas>
+              </div>
+              <div>
+                <div class="line white bold">━━ 回测结果 Results ━━</div>
+                <div class="line"><span class="green">🟢 策略收益 Strategy: +8.42%</span> ($10,842)</div>
+                <div class="line"><span class="gold">🟡 买入持有 Buy&Hold: +5.17%</span></div>
+                <div class="line green bold">✅ 策略跑赢 +3.25%</div>
+                <br>
+                <div class="line white bold">━━ 风险指标 Risk Metrics ━━</div>
+                <div class="line">📉 最大回撤 Max DD: <span class="red">-4.28%</span></div>
+                <div class="line">📐 夏普比率 Sharpe: <span class="green">1.82</span></div>
+                <div class="line">🎯 胜率 Win Rate: <span class="green">67%</span> (4/6)</div>
+                <div class="line">📊 交易次数 Trades: 12</div>
+                <br>
+                <div class="line dim" style="font-size:11px">四层壳层图: 价格+买卖点 / 权益曲线 / 回撤 / 成交量</div>
+                <div class="line dim" style="font-size:11px">4-Layer Shell: Price+Signals / Equity / Drawdown / Volume</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKETING BUREAU -->
+<section id="marketing" class="demo-section">
+  <div class="section-container fade-in">
+    <div class="section-tag">SKILL 15 · 龙虾传播局</div>
+    <div class="section-title">📣 Marketing Bureau</div>
+    <div class="section-subtitle">数据驱动的实时内容引擎 · 从发现热点到产出内容压缩到秒级<br>Data-driven real-time content engine — from discovery to publish in seconds</div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('mkt','hot')">🔥 热力榜 Heatmap</button>
+      <button class="tab-btn" onclick="switchTab('mkt','content')">✍️ 内容生成 Content</button>
+      <button class="tab-btn" onclick="switchTab('mkt','campaign')">📋 活动管理 Campaign</button>
+    </div>
+
+    <!-- Heatmap Tab -->
+    <div class="tab-content active" id="mkt-hot">
+      <div class="demo-row">
+        <div class="demo-panel">
+          <div class="demo-panel-header"><div class="dot" style="background:var(--green)"></div><div class="dot" style="background:var(--yellow)"></div><div class="dot" style="background:var(--red)"></div><span style="margin-left:8px">📣 /marketing hot bsc</span></div>
+          <div class="demo-panel-body">
+            <div class="line white bold">🦞🔥 龙虾热力榜 Lobster Heatmap (BSC · 24h)</div>
+            <br>
+            <div id="heatmapList"></div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="demo-panel-header"><span>📊 热度算法 Scoring Algorithm</span></div>
+          <div class="demo-panel-body" style="font-family:'Noto Sans SC',sans-serif;font-size:13px;">
+            <div class="line white bold" style="margin-bottom:12px">复合热度公式 Composite Score</div>
+            <div style="background:var(--card-bg);padding:16px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:13px;margin-bottom:16px">
+              <div class="gold bold">Heat = Social(40%) + Trend(30%) + SmartMoney(30%)</div>
+            </div>
+            <div class="heat-row"><span style="width:120px;color:var(--orange)">🗣 社交热度 40%</span><div class="heat-bar-bg"><div class="heat-bar-fill" style="width:40%;background:var(--orange)"></div></div></div>
+            <div class="heat-row"><span style="width:120px;color:var(--cyan)">📈 趋势排名 30%</span><div class="heat-bar-bg"><div class="heat-bar-fill" style="width:30%;background:var(--cyan)"></div></div></div>
+            <div class="heat-row"><span style="width:120px;color:var(--purple)">🧠 聪明钱 30%</span><div class="heat-bar-bg"><div class="heat-bar-fill" style="width:30%;background:var(--purple)"></div></div></div>
+            <br>
+            <div class="line dim" style="font-size:11px">三源交叉验证：过滤"只有炒作没有真金白银"的伪热点。</div>
+            <div class="line dim" style="font-size:11px">Cross-validates 3 sources to filter hype without substance.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Tab -->
+    <div class="tab-content" id="mkt-content">
+      <div class="demo-row">
+        <div class="demo-panel">
+          <div class="demo-panel-header"><div class="dot" style="background:var(--green)"></div><div class="dot" style="background:var(--yellow)"></div><div class="dot" style="background:var(--red)"></div><span style="margin-left:8px">📣 /marketing content BNB</span></div>
+          <div class="demo-panel-body">
+            <div class="line white bold">🦞✍️ 龙虾传播局 — BNB 内容生成</div>
+            <br>
+            <div class="line white bold">━━ 🐦 推文 (中文) ━━</div>
+            <div style="background:var(--card-bg);padding:12px;border-radius:8px;margin:8px 0">
+              <div class="line">📈 #BNB 实时播报</div>
+              <div class="line">价格: $645.20 (+2.34%)</div>
+              <div class="line">24h成交量: $1.82B</div>
+              <div class="line">市场情绪: 温和上涨</div>
+              <div class="line"><br>多头发力💪 BNB表现强劲，关注能否持续突破。</div>
+              <div class="line">你的仓位准备好了吗？</div>
+              <div class="line gold"><br>#AI建设加密 #BNB #Web3 #币安</div>
+            </div>
+            <br>
+            <div class="line white bold">━━ 🐦 Tweet (English) ━━</div>
+            <div style="background:var(--card-bg);padding:12px;border-radius:8px;margin:8px 0">
+              <div class="line">📈 #BNB Market Update</div>
+              <div class="line">Price: $645.20 (+2.34%)</div>
+              <div class="line">24h Volume: $1.82B | Trend: Climbing Steadily</div>
+              <div class="line"><br>Bulls showing strength! Are you positioned? 🚀</div>
+              <div class="line blue"><br>#Crypto #Binance #AI #Web3</div>
+            </div>
+            <br>
+            <div class="line white bold">━━ 📝 长文大纲 Outline ━━</div>
+            <div class="line dim">1. 市场现状 — 当前价格、成交量分析</div>
+            <div class="line dim">2. 技术面解读 — 支撑/阻力、RSI/MACD</div>
+            <div class="line dim">3. 链上数据 — 聪明钱动向、持仓分布</div>
+            <div class="line dim">4. AI策略建议 — 龙虾信号灯状态</div>
+            <div class="line dim">5. 风险提示</div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="demo-panel-header"><span>💡 内容生成流程 Content Pipeline</span></div>
+          <div class="demo-panel-body" style="font-family:'Noto Sans SC',sans-serif;font-size:13px">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;gap:12px;align-items:center"><div style="width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:14px;color:#0B0E11;font-weight:700;flex-shrink:0">1</div><div><span class="white bold">拉取实时行情</span><br><span class="dim">Fetch real-time market data via Binance API</span></div></div>
+              <div style="display:flex;gap:12px;align-items:center"><div style="width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:14px;color:#0B0E11;font-weight:700;flex-shrink:0">2</div><div><span class="white bold">判断情绪基调</span><br><span class="dim">Detect market mood: surge / climb / consolidate / dip</span></div></div>
+              <div style="display:flex;gap:12px;align-items:center"><div style="width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:14px;color:#0B0E11;font-weight:700;flex-shrink:0">3</div><div><span class="white bold">生成多格式内容</span><br><span class="dim">Generate CN tweet + EN tweet + long-form outline</span></div></div>
+              <div style="display:flex;gap:12px;align-items:center"><div style="width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:14px;color:#0B0E11;font-weight:700;flex-shrink:0">4</div><div><span class="white bold">一键发布到 Square</span><br><span class="dim">Publish to Binance Square with /square</span></div></div>
+            </div>
+            <br>
+            <div class="line dim" style="font-size:11px">从发现热点到产出内容，整个流程 < 1分钟。</div>
+            <div class="line dim" style="font-size:11px">From discovery to publish in under 1 minute.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Campaign Tab -->
+    <div class="tab-content" id="mkt-campaign">
+      <div class="demo-row">
+        <div class="demo-panel">
+          <div class="demo-panel-header"><div class="dot" style="background:var(--green)"></div><div class="dot" style="background:var(--yellow)"></div><div class="dot" style="background:var(--red)"></div><span style="margin-left:8px">📣 /marketing campaign create BNB交易大赛</span></div>
+          <div class="demo-panel-body">
+            <div class="line white bold">🦞📋 活动已创建: BNB交易大赛</div>
+            <br>
+            <div class="line white bold">━━ AI 推荐流程 ━━</div>
+            <div id="campaignSteps"></div>
+            <br>
+            <div class="line white bold">━━ AI 奖励结构建议 ━━</div>
+            <div class="line">  🥇 一等奖: 500 USDT 等值 BNB (1名)</div>
+            <div class="line">  🥈 二等奖: 200 USDT 等值 BNB (3名)</div>
+            <div class="line">  🥉 三等奖: 50 USDT 等值 BNB (10名)</div>
+            <div class="line">  🎁 参与奖: 5 USDT 等值 BNB (前100名)</div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="demo-panel-header"><span>📊 龙虾战报 Campaign Report</span></div>
+          <div class="demo-panel-body">
+            <div class="line white bold" style="margin-bottom:12px">🦞📊 龙虾战报 — BNB交易大赛</div>
+            <div class="line">📅 创建: 2026-03-25 14:30</div>
+            <div class="line">📊 状态: <span class="green">active</span></div>
+            <div style="margin:12px 0">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                <span style="font-size:12px;width:40px">进度</span>
+                <div style="flex:1;height:20px;background:var(--card-bg);border-radius:10px;overflow:hidden">
+                  <div id="campaignProgress" style="width:0%;height:100%;background:linear-gradient(90deg,var(--gold),#FCD535);border-radius:10px;transition:width 2s ease"></div>
+                </div>
+                <span id="campaignPct" class="gold" style="width:40px;text-align:right">0%</span>
+              </div>
+            </div>
+            <div id="campaignReport"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEVTOOLS -->
+<section id="devtools" class="demo-section">
+  <div class="section-container fade-in">
+    <div class="section-tag">SKILL 16 · 开发工具箱</div>
+    <div class="section-title">🔧 Developer Toolbox</div>
+    <div class="section-subtitle">把开发者的重复劳动交给 AI · 查文档快10倍 · 测试覆盖翻倍<br>Automate repetitive dev work — 10x faster docs, 2x test coverage</div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('dev','health')">🏥 健康监控 Health</button>
+      <button class="tab-btn" onclick="switchTab('dev','doc')">📚 文档助手 Docs</button>
+      <button class="tab-btn" onclick="switchTab('dev','test')">🧪 测试生成 Tests</button>
+    </div>
+
+    <!-- Health Tab -->
+    <div class="tab-content active" id="dev-health">
+      <div class="demo-row">
+        <div class="demo-panel">
+          <div class="demo-panel-header"><div class="dot" style="background:var(--green)"></div><div class="dot" style="background:var(--yellow)"></div><div class="dot" style="background:var(--red)"></div><span style="margin-left:8px">🔧 /devtool health</span></div>
+          <div class="demo-panel-body">
+            <div class="line white bold">🦞🏥 Binance API 健康报告</div>
+            <div style="margin:12px 0">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                <span style="font-size:12px;width:50px">健康度</span>
+                <div style="flex:1;height:16px;background:var(--card-bg);border-radius:8px;overflow:hidden">
+                  <div id="healthBar" style="width:0%;height:100%;background:linear-gradient(90deg,var(--green),#00E676);border-radius:8px;transition:width 2s ease"></div>
+                </div>
+                <span id="healthPct" class="green" style="width:40px;text-align:right">0%</span>
+              </div>
+              <div class="line dim">平均延迟 Avg Latency: <span class="green" id="avgLatency">0ms</span> | 错误 Errors: <span class="green">0/10</span></div>
+            </div>
+            <br>
+            <div class="line white bold">━━ 端点详情 Endpoints ━━</div>
+            <div id="healthEndpoints"></div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="demo-panel-header"><span>🤖 AI 诊断 AI Diagnosis</span></div>
+          <div class="demo-panel-body" style="font-family:'Noto Sans SC',sans-serif;font-size:13px">
+            <div class="line green bold" style="margin-bottom:12px">🟢 API 整体健康，延迟表现优秀。</div>
+            <div class="line" style="margin-bottom:8px">当前适合执行高频策略和批量请求。</div>
+            <div class="line dim" style="margin-bottom:16px">All endpoints healthy. Suitable for HFT and batch operations.</div>
+
+            <div class="line white bold" style="margin-bottom:8px">━━ 优化建议 Recommendations ━━</div>
+            <div class="line" style="margin-bottom:6px">🔧 使用 WebSocket 减少轮询请求</div>
+            <div class="line" style="margin-bottom:6px">🔧 本地缓存 exchangeInfo（不常变）</div>
+            <div class="line" style="margin-bottom:6px">🔧 使用连接池复用 HTTP 连接</div>
+            <div class="line" style="margin-bottom:6px">🔧 添加备用端点 api1/api2/api3.binance.com</div>
+            <br>
+            <div class="line dim" style="font-size:11px">不只告诉你"挂了没有"，而是预判降级并给出方案。</div>
+            <div class="line dim" style="font-size:11px">Not just up/down — predicts degradation and suggests fixes.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Doc Tab -->
+    <div class="tab-content" id="dev-doc">
+      <div class="demo-row">
+        <div class="demo-panel">
+          <div class="demo-panel-header"><div class="dot" style="background:var(--green)"></div><div class="dot" style="background:var(--yellow)"></div><div class="dot" style="background:var(--red)"></div><span style="margin-left:8px">🔧 /devtool doc 布林带</span></div>
+          <div class="demo-panel-body">
+            <div class="line white bold">🦞📚 布林带计算 Bollinger Bands</div>
+            <br>
+            <div class="line white bold">━━ Endpoint ━━</div>
+            <div class="line gold">GET /api/v3/klines → 自行计算</div>
+            <br>
+            <div class="line white bold">━━ 参数 Params ━━</div>
+            <div class="line">获取K线close价格，计算20周期SMA和标准差</div>
+            <br>
+            <div class="line white bold">━━ 代码示例 Code ━━</div>
+            <div style="background:var(--card-bg);padding:12px;border-radius:8px;margin:8px 0">
+              <div class="line cyan">import numpy as np</div>
+              <div class="line cyan">from binance.spot import Spot</div>
+              <div class="line">client = Spot()</div>
+              <div class="line">klines = client.klines(</div>
+              <div class="line">    symbol=<span class="green">"BTCUSDT"</span>,</div>
+              <div class="line">    interval=<span class="green">"1d"</span>, limit=<span class="gold">30</span>)</div>
+              <div class="line">closes = [<span class="blue">float</span>(k[4]) <span class="cyan">for</span> k <span class="cyan">in</span> klines]</div>
+              <div class="line">sma20 = np.mean(closes[-20:])</div>
+              <div class="line">std20 = np.std(closes[-20:])</div>
+              <div class="line">upper = sma20 + 2 * std20</div>
+              <div class="line">lower = sma20 - 2 * std20</div>
+              <div class="line green"># SMA20, Upper Band, Lower Band</div>
+            </div>
+            <br>
+            <div class="line dim">💡 输入"布林带"→模糊匹配→输出完整代码</div>
+            <div class="line dim">Fuzzy match: "布林带" → Bollinger → full code</div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="demo-panel-header"><span>🔍 支持的查询 Supported Queries</span></div>
+          <div class="demo-panel-body" style="font-family:'Noto Sans SC',sans-serif;font-size:13px">
+            <div class="line white bold" style="margin-bottom:12px">关键词 → 接口映射</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 16px">
+              <div class="line"><span class="gold">kline</span> K线/蜡烛图</div>
+              <div class="line"><span class="gold">bollinger</span> 布林带/boll</div>
+              <div class="line"><span class="gold">rsi</span> RSI/超买/超卖</div>
+              <div class="line"><span class="gold">ticker</span> 行情/价格</div>
+              <div class="line"><span class="gold">depth</span> 订单簿/盘口</div>
+              <div class="line"><span class="gold">account</span> 账户/余额</div>
+              <div class="line"><span class="gold">order</span> 下单/买入/卖出</div>
+              <div class="line"><span class="gold">funding</span> 资金费率</div>
+              <div class="line"><span class="gold">futures</span> 合约/杠杆</div>
+            </div>
+            <br>
+            <div class="line dim" style="font-size:11px;margin-top:8px">支持中英文模糊匹配。不需要记住 endpoint 名称。</div>
+            <div class="line dim" style="font-size:11px">CN/EN fuzzy match. No need to memorize endpoint names.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test Tab -->
+    <div class="tab-content" id="dev-test">
+      <div class="demo-row">
+        <div class="demo-panel" style="grid-column: 1 / -1;">
+          <div class="demo-panel-header"><div class="dot" style="background:var(--green)"></div><div class="dot" style="background:var(--yellow)"></div><div class="dot" style="background:var(--red)"></div><span style="margin-left:8px">🔧 /devtool test order</span></div>
+          <div class="demo-panel-body">
+            <div class="line white bold">🦞🧪 自动化测试用例 — 下单接口 POST /api/v3/order</div>
+            <br>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" id="testCases">
+            </div>
+            <br>
+            <div class="line white bold">━━ Python 测试脚本 ━━</div>
+            <div style="background:var(--card-bg);padding:12px;border-radius:8px;margin:8px 0">
+              <div class="line cyan">import asyncio, aiohttp, time</div>
+              <div class="line">BASE = <span class="green">'https://api.binance.com'</span></div>
+              <div class="line"></div>
+              <div class="line cyan">async def</div> <div class="line"><span class="gold">test_order_invalid</span>():</div>
+              <div class="line">    <span class="cyan">async with</span> aiohttp.ClientSession() <span class="cyan">as</span> s:</div>
+              <div class="line">        <span class="cyan">async with</span> s.get(f<span class="green">'{BASE}/api/v3/order'</span>,</div>
+              <div class="line">            params={<span class="green">'symbol'</span>:<span class="green">'INVALID'</span>}) <span class="cyan">as</span> r:</div>
+              <div class="line">            <span class="cyan">assert</span> r.status == <span class="gold">400</span></div>
+              <div class="line">            <span class="blue">print</span>(<span class="green">'Invalid rejected OK'</span>)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="arch" class="demo-section">
+  <div class="section-container fade-in">
+    <div class="section-tag">ARCHITECTURE · 技术架构</div>
+    <div class="section-title">System Design</div>
+    <div class="section-subtitle">三大核心 Skill，三条生态闭环<br>3 Core Skills, 3 ecosystem loops</div>
+    <div class="arch-flow">
+      <div class="arch-box"><div class="arch-box-icon">💬</div><div class="arch-box-title">TELEGRAM</div><div class="arch-box-desc">Bot API<br>用户入口 User Entry</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box" style="border-color:var(--gold)"><div class="arch-box-icon">🦞</div><div class="arch-box-title">CLAWPATH</div><div class="arch-box-desc">Python Engine<br>3 Core Skills · AI Logic</div></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box"><div class="arch-box-icon">🔗</div><div class="arch-box-title">BINANCE</div><div class="arch-box-desc">Spot + Futures API<br>Web3 API · Square</div></div>
+    </div>
+    <div class="arch-flow" style="margin-top:32px">
+      <div class="arch-box"><div class="arch-box-icon">📊</div><div class="arch-box-title">DATA LAYER</div><div class="arch-box-desc">binance-connector<br>aiohttp · REST</div></div>
+      <div class="arch-box"><div class="arch-box-icon">🧠</div><div class="arch-box-title">AI LAYER</div><div class="arch-box-desc">numpy · pandas<br>技术指标 TA Engine</div></div>
+      <div class="arch-box"><div class="arch-box-icon">📈</div><div class="arch-box-title">VIZ LAYER</div><div class="arch-box-desc">matplotlib · mplfinance<br>Charts · Backtest</div></div>
+      <div class="arch-box"><div class="arch-box-icon">💾</div><div class="arch-box-title">STORAGE</div><div class="arch-box-desc">JSON + Obfuscation<br>Users · Alerts · DCA</div></div>
+    </div>
+    <div style="text-align:center;margin-top:48px">
+      <div style="display:inline-flex;gap:24px;flex-wrap:wrap;justify-content:center">
+        <div style="text-align:center"><div style="font-size:32px">🦞</div><div style="font-size:12px;color:var(--gold);margin-top:4px">智投 Trading</div><div style="font-size:11px;color:var(--text-secondary)">让用户赚到钱</div></div>
+        <div style="font-size:24px;color:var(--gold);align-self:center">→</div>
+        <div style="text-align:center"><div style="font-size:32px">📣</div><div style="font-size:12px;color:var(--gold);margin-top:4px">传播 Marketing</div><div style="font-size:11px;color:var(--text-secondary)">让用户说出来</div></div>
+        <div style="font-size:24px;color:var(--gold);align-self:center">→</div>
+        <div style="text-align:center"><div style="font-size:32px">🔧</div><div style="font-size:12px;color:var(--gold);margin-top:4px">建设 Building</div><div style="font-size:11px;color:var(--text-secondary)">让开发者建起来</div></div>
+        <div style="font-size:24px;color:var(--gold);align-self:center">→</div>
+        <div style="text-align:center"><div style="font-size:32px">♻️</div><div style="font-size:12px;color:var(--gold);margin-top:4px">正循环 Loop</div><div style="font-size:11px;color:var(--text-secondary)">币安生态更繁荣</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-tag">#AI建设加密</div>
+  <div class="footer-slogan">钳途 ClawPath — 用 AI 建设加密，与币安一起逐浪 Web3</div>
+  <div style="margin-top:16px"><a href="https://github.com/0xCaptain888/clawpath" target="_blank" class="btn btn-outline" style="padding:8px 20px;font-size:12px;">⭐ GitHub: 0xCaptain888/clawpath</a></div>
+</footer>
+
+<script>
+// ---- Hero particle canvas ----
+(function(){
+  const c=document.getElementById('hero-canvas'),ctx=c.getContext('2d');
+  let w,h,particles=[];
+  function resize(){w=c.width=window.innerWidth;h=c.height=window.innerHeight;}
+  resize(); window.addEventListener('resize',resize);
+  class P{
+    constructor(){this.reset();}
+    reset(){this.x=Math.random()*w;this.y=Math.random()*h;this.vx=(Math.random()-0.5)*0.4;this.vy=(Math.random()-0.5)*0.4;this.r=Math.random()*2+1;this.a=Math.random()*0.5+0.1;}
+    update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>w)this.vx*=-1;if(this.y<0||this.y>h)this.vy*=-1;}
+    draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`rgba(240,185,11,${this.a})`;ctx.fill();}
+  }
+  for(let i=0;i<80;i++)particles.push(new P());
+  function animate(){
+    ctx.clearRect(0,0,w,h);
+    particles.forEach(p=>{p.update();p.draw();});
+    for(let i=0;i<particles.length;i++)for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<120){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle=`rgba(240,185,11,${0.08*(1-d/120)})`;ctx.stroke();}
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+// ---- Scroll animations ----
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.1});
+document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+
+// ---- Sticky nav ----
+window.addEventListener('scroll',()=>{
+  document.getElementById('stickyNav').classList.toggle('visible',window.scrollY>window.innerHeight*0.6);
+});
+
+// ---- Counter animation ----
+function animateCounters(){
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const target=parseInt(el.dataset.count);let current=0;
+    const step=()=>{current+=Math.ceil(target/30);if(current>=target){el.textContent=target;return;}el.textContent=current;requestAnimationFrame(step);};
+    step();
+  });
+}
+setTimeout(animateCounters,500);
+
+// ---- Tab switching ----
+function switchTab(group,tab){
+  const prefix=group==='lobster'?'lobster':group==='mkt'?'mkt':'dev';
+  document.querySelectorAll(`#${['lobster','marketing','devtools'][['lobster','mkt','dev'].indexOf(group)]} .tab-content`).forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll(`#${['lobster','marketing','devtools'][['lobster','mkt','dev'].indexOf(group)]} .tab-btn`).forEach(el=>el.classList.remove('active'));
+  document.getElementById(`${prefix}-${tab}`).classList.add('active');
+  event.target.classList.add('active');
+  // Trigger animations on first show
+  if(tab==='health')animateHealth();
+  if(tab==='campaign')animateCampaign();
+}
+
+// ---- Signal bar ----
+(function(){
+  const bar=document.getElementById('signalBar');
+  const colors=['#0ECB81','#0ECB81','#0ECB81','#0ECB81','#0ECB81','#0ECB81','#0ECB81','#555','#555','#555'];
+  colors.forEach(c=>{const d=document.createElement('div');d.className='signal-bar-dot';d.style.background=c;bar.appendChild(d);});
+})();
+
+// ---- Heatmap data ----
+(function(){
+  const data=[
+    {sym:'PEPE',heat:92,sent:'Positive',mc:'$4.2B',chg:'+12.4%',sm:'$2.1M',summary:'Social buzz surging after exchange listing'},
+    {sym:'WIF',heat:85,sent:'Positive',mc:'$1.8B',chg:'+8.7%',sm:'$890K',summary:'Whale accumulation detected'},
+    {sym:'BONK',heat:78,sent:'Neutral',mc:'$1.2B',chg:'+3.2%',sm:'$540K',summary:'Steady growth, community active'},
+    {sym:'FLOKI',heat:71,sent:'Positive',mc:'$890M',chg:'+5.1%',sm:'$320K',summary:'New utility announcement trending'},
+    {sym:'DOGE',heat:65,sent:'Neutral',mc:'$22.4B',chg:'-0.8%',sm:'$1.5M',summary:'Consolidating near support'},
+    {sym:'SHIB',heat:58,sent:'Neutral',mc:'$8.1B',chg:'+1.2%',sm:'$280K',summary:'Burn rate increasing'},
+    {sym:'TURBO',heat:52,sent:'Negative',mc:'$340M',chg:'-4.2%',sm:'$120K',summary:'Taking profit signals'},
+  ];
+  const el=document.getElementById('heatmapList');
+  data.forEach((d,i)=>{
+    const sentE={'Positive':'🟢','Negative':'🔴','Neutral':'🟡'}[d.sent];
+    const blocks=Math.round(d.heat/10);
+    const heatBar='🟧'.repeat(blocks)+'⬜'.repeat(10-blocks);
+    el.innerHTML+=`
+      <div style="margin-bottom:10px">
+        <div class="line"><span class="white bold">${i+1}. ${d.sym}</span> ${sentE} <span class="dim">热度:${d.heat}</span></div>
+        <div class="line" style="font-size:11px">${heatBar}</div>
+        <div class="line dim">MC:${d.mc} | ${d.chg} | SM:${d.sm}</div>
+        <div class="line dim" style="font-size:10px">💬 ${d.summary}</div>
+      </div>`;
+  });
+})();
+
+// ---- Campaign steps ----
+(function(){
+  const steps=['设计活动海报 Design poster','撰写推广文案(中/英) Write copy','设置奖励结构 Set rewards','确定推广渠道 Choose channels','设定KPI目标 Set KPIs','上线活动 Launch','监控数据&优化 Monitor & optimize'];
+  const stepsEl=document.getElementById('campaignSteps');
+  const reportEl=document.getElementById('campaignReport');
+  steps.forEach((s,i)=>{
+    const done=i<3;
+    stepsEl.innerHTML+=`<div class="line">${done?'✅':'⬜'} ${i+1}. ${s}</div>`;
+    reportEl.innerHTML+=`<div class="line">${done?'✅':'⬜'} ${i+1}. ${s}</div>`;
+  });
+})();
+function animateCampaign(){
+  setTimeout(()=>{document.getElementById('campaignProgress').style.width='43%';document.getElementById('campaignPct').textContent='43%';},300);
+}
+
+// ---- Health endpoints ----
+const healthData=[
+  {name:'Spot /ping',ms:42,grade:'优秀'},
+  {name:'Spot /time',ms:68,grade:'优秀'},
+  {name:'Spot /ticker',ms:89,grade:'优秀'},
+  {name:'Spot /depth',ms:124,grade:'优秀'},
+  {name:'Spot /klines',ms:156,grade:'优秀'},
+  {name:'Futures /ping',ms:51,grade:'优秀'},
+  {name:'Futures /time',ms:73,grade:'优秀'},
+  {name:'Futures /ticker',ms:95,grade:'优秀'},
+  {name:'Futures /funding',ms:183,grade:'优秀'},
+  {name:'Web3 /hype',ms:342,grade:'正常'},
+];
+(function(){
+  const el=document.getElementById('healthEndpoints');
+  healthData.forEach(d=>{
+    const color=d.ms<200?'var(--green)':d.ms<500?'var(--yellow)':'var(--red)';
+    el.innerHTML+=`
+      <div class="health-row">
+        <div class="health-dot" style="background:${color}"></div>
+        <span style="width:130px;color:var(--text-primary);font-size:11px">${d.name}</span>
+        <div class="health-bar"><div class="health-bar-fill" style="width:${Math.min(d.ms/5,100)}%;background:${color}"></div></div>
+        <span class="health-ms" style="color:${color}">${d.ms}ms</span>
+        <span style="font-size:10px;color:${color};width:40px">${d.grade}</span>
+      </div>`;
+  });
+})();
+function animateHealth(){
+  const avg=Math.round(healthData.reduce((a,d)=>a+d.ms,0)/healthData.length);
+  setTimeout(()=>{
+    document.getElementById('healthBar').style.width='100%';
+    document.getElementById('healthPct').textContent='100%';
+    document.getElementById('avgLatency').textContent=avg+'ms';
+  },300);
+}
+// Auto-trigger health on first load
+setTimeout(animateHealth,2000);
+
+// ---- Test cases ----
+(function(){
+  const cases=[
+    {name:'MARKET买入',params:'side=BUY, type=MARKET, qty=0.1',expect:'✅ 正常成交'},
+    {name:'数量=0',params:'qty=0',expect:'❌ 400: 数量不能为0'},
+    {name:'负数量',params:'qty=-1',expect:'❌ 400: 不能为负'},
+    {name:'超小数量',params:'qty=0.00001',expect:'❌ 400: 低于最小量'},
+    {name:'无效side',params:'side=HOLD',expect:'❌ 400: 无效side'},
+    {name:'缺少签名',params:'无HMAC签名',expect:'❌ 401: 缺少签名'},
+    {name:'过期timestamp',params:'过去5分钟',expect:'❌ 400: recvWindow外'},
+    {name:'重复ID',params:'相同clientOrderId',expect:'❌ 400: 重复'},
+    {name:'高频压测',params:'100次/秒',expect:'⚠️ 检查429限流'},
+    {name:'LIMIT挂单',params:'price=100, TIF=GTC',expect:'✅ 挂单成功'},
+  ];
+  const el=document.getElementById('testCases');
+  cases.forEach((c,i)=>{
+    el.innerHTML+=`
+      <div style="background:var(--card-bg);padding:10px;border-radius:6px;margin-bottom:4px">
+        <div class="line white bold" style="font-size:11px">Case ${i+1}: ${c.name}</div>
+        <div class="line dim" style="font-size:10px">📋 ${c.params}</div>
+        <div class="line" style="font-size:10px">${c.expect}</div>
+      </div>`;
+  });
+})();
+
+// ---- Backtest chart (canvas) ----
+(function(){
+  const canvas=document.getElementById('backtestChart');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.parentElement.offsetWidth||500;
+  canvas.height=240;
+  const W=canvas.width,H=canvas.height;
+  ctx.fillStyle='#1E2329';ctx.fillRect(0,0,W,H);
+
+  // Generate mock price data
+  let prices=[640];
+  for(let i=1;i<120;i++)prices.push(prices[i-1]+(Math.random()-0.48)*3);
+  const minP=Math.min(...prices),maxP=Math.max(...prices),rangeP=maxP-minP||1;
+  const toY=v=>H*0.85-((v-minP)/rangeP)*(H*0.7);
+  const toX=i=>(i/(prices.length-1))*(W-40)+20;
+
+  // Price line
+  ctx.beginPath();ctx.moveTo(toX(0),toY(prices[0]));
+  for(let i=1;i<prices.length;i++)ctx.lineTo(toX(i),toY(prices[i]));
+  ctx.strokeStyle='#F0B90B';ctx.lineWidth=1.5;ctx.stroke();
+
+  // MA7
+  ctx.beginPath();let started=false;
+  for(let i=7;i<prices.length;i++){
+    const ma=prices.slice(i-7,i).reduce((a,b)=>a+b)/7;
+    if(!started){ctx.moveTo(toX(i),toY(ma));started=true;}else ctx.lineTo(toX(i),toY(ma));
+  }
+  ctx.strokeStyle='#00C9A7';ctx.lineWidth=0.8;ctx.stroke();
+
+  // Buy/sell markers
+  const buys=[15,42,68,95],sells=[28,55,82,110];
+  buys.forEach(i=>{if(i<prices.length){ctx.beginPath();ctx.moveTo(toX(i),toY(prices[i])+12);ctx.lineTo(toX(i)-6,toY(prices[i])+22);ctx.lineTo(toX(i)+6,toY(prices[i])+22);ctx.closePath();ctx.fillStyle='#00FF88';ctx.fill();}});
+  sells.forEach(i=>{if(i<prices.length){ctx.beginPath();ctx.moveTo(toX(i),toY(prices[i])-12);ctx.lineTo(toX(i)-6,toY(prices[i])-22);ctx.lineTo(toX(i)+6,toY(prices[i])-22);ctx.closePath();ctx.fillStyle='#FF4444';ctx.fill();}});
+
+  // Labels
+  ctx.fillStyle='#848E9C';ctx.font='10px JetBrains Mono';
+  ctx.fillText('Price + MA7 + Buy/Sell',8,14);
+  ctx.fillText('▲ Buy  ▼ Sell',W-100,14);
+})();
+</script>
+</body>
+</html>
